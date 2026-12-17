@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin Sebaceous Protein FSR Kinetics Atlas &amp; MBN OQE Companion</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --forest: #1B4332;
+      --emerald: #2D936C;
+      --canvas: #F8FAFC;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--canvas);
+      color: #1E293B;
+    }
+    .font-mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .nav-btn.active {
+      background-color: #1B4332;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(27, 67, 50, 0.25);
+    }
+    .svg-node {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .svg-node:hover {
+      filter: drop-shadow(0 3px 6px rgba(27, 67, 50, 0.16));
+    }
+    .svg-node.selected rect {
+      stroke-width: 2.8;
+      fill: #D8F3DC;
+    }
+    input[type="range"] {
+      accent-color: #2D936C;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#1B4332] text-white border-b border-emerald-900 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs uppercase tracking-wider text-emerald-300 font-semibold">
+          <span>UC Berkeley MBN OQE Companion</span>
+          <span>&bull;</span>
+          <span>Track B: Skin Sebaceous Microbiome</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+          Skin Sebaceous Protein FSR Kinetics Atlas &amp; Feasibility Models
+        </h1>
+      </div>
+      <nav class="flex flex-wrap gap-1.5 bg-emerald-950/60 p-1 rounded-lg" aria-label="Main navigation">
+        <button type="button" class="nav-btn active px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-emerald-100 hover:text-white transition" data-tab="overview">
+          Overview &amp; Dual Kinetics
+        </button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-emerald-100 hover:text-white transition" data-tab="simulator">
+          Aim 1.3 Feasibility Gate
+        </button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-emerald-100 hover:text-white transition" data-tab="fingerprint">
+          Aim 2 Lipid Signatures
+        </button>
+        <button type="button" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-emerald-100 hover:text-white transition" data-tab="validation">
+          Aim 3 &amp; OQE Defense
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW & DUAL KINETICS ==================== -->
+    <section id="tab-overview" class="tab-panel active space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div class="space-y-2 max-w-4xl">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200">
+              Central Hypothesis (Track B)
+            </span>
+            <p class="text-lg sm:text-xl font-semibold text-[#1B4332] leading-snug">
+              &ldquo;Microbial protein fractional synthesis rates provide reproducible signatures that define the metabolic functional state of the sebaceous microbial ecosystem and covary with independently measured host sebaceous de novo lipogenesis.&rdquo;
+            </p>
+            <p class="text-sm text-slate-600">
+              In human pilosebaceous follicles, static <em>C. acnes</em> abundance fails to separate acne from healthy skin (Fitz-Gibbon et al., 2013), while ~80&ndash;85% of sebum palmitate (16:0) and sapienate (16:1n-10, via FADS2 &Delta;6-desaturation) derives from local sebaceous DNL (Esler, Hellerstein et al., 2019). A single oral <sup>2</sup>H<sub>2</sub>O dose labels both compartments simultaneously.
+            </p>
+          </div>
+          <div class="shrink-0 bg-emerald-50/60 border border-emerald-200 rounded-lg p-3.5 text-xs space-y-1.5 min-w-[230px]">
+            <div class="font-semibold text-[#1B4332] uppercase tracking-wide">Why Sebaceous Skin?</div>
+            <div class="text-slate-700">&bull; Low diversity (3 core species)</div>
+            <div class="text-slate-700">&bull; Lab-owned human DNL anchor</div>
+            <div class="text-slate-700">&bull; Non-invasive Sebutape / casts</div>
+            <div class="text-slate-700">&bull; Pre-engineered <em>ex vivo</em> fallback</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Dual-Compartment SVG -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-[#1B4332]">Single-Tracer <sup>2</sup>H<sub>2</sub>O Dual-Compartment Architecture</h2>
+            <p class="text-xs text-slate-500">Click any compartment box below to inspect the analyte, instrument, and biological role.</p>
+          </div>
+          <span class="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+            Interactive Diagram
+          </span>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 960 215" class="w-full min-w-[640px] h-auto" role="img" aria-label="Single-tracer heavy water dual-compartment architecture">
+            <defs>
+              <marker id="arrowForest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B4332" />
+              </marker>
+            </defs>
+
+            <g class="svg-node selected" data-comp="dose">
+              <rect x="14" y="44" width="195" height="126" rx="12" fill="#E8F5EE" stroke="#1B4332" stroke-width="2" />
+              <text x="111" y="82" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B4332">Single ²H₂O Dose</text>
+              <text x="111" y="108" text-anchor="middle" font-size="12" fill="#334155">1–2% oral body water</text>
+              <text x="111" y="128" text-anchor="middle" font-size="12" fill="#334155">(human) or 2–5%</text>
+              <text x="111" y="148" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2D6A4F">CRDS-verified enrichment</text>
+            </g>
+
+            <line x1="214" y1="88" x2="264" y2="56" stroke="#1B4332" stroke-width="2" marker-end="url(#arrowForest)" />
+            <line x1="214" y1="126" x2="264" y2="158" stroke="#1B4332" stroke-width="2" marker-end="url(#arrowForest)" />
+
+            <g class="svg-node" data-comp="host">
+              <rect x="270" y="12" width="320" height="86" rx="11" fill="#F0F7F4" stroke="#2D6A4F" stroke-width="1.8" />
+              <text x="430" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#1B4332">Host Sebocyte DNL (GC-MS)</text>
+              <text x="430" y="65" text-anchor="middle" font-size="11.8" fill="#334155">²H-palmitate (16:0) &amp; ²H-sapienate (16:1n-10)</text>
+              <text x="430" y="83" text-anchor="middle" font-size="11" fill="#2D6A4F">~80–85% local DNL; elevated in acne (Esler 2019)</text>
+            </g>
+
+            <g class="svg-node" data-comp="microbe">
+              <rect x="270" y="116" width="320" height="86" rx="11" fill="#EDF6F6" stroke="#0E7C7B" stroke-width="1.8" />
+              <text x="430" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#0F2942">Follicular Microbiome FSR (LC-MS/MS)</text>
+              <text x="430" y="169" text-anchor="middle" font-size="11.8" fill="#334155">C. acnes, S. epidermidis, C. granulosum</text>
+              <text x="430" y="187" text-anchor="middle" font-size="11" fill="#0E7C7B">MPLEx partition + scheduled targeted PRM / MIDA</text>
+            </g>
+
+            <line x1="596" y1="56" x2="646" y2="88" stroke="#1B4332" stroke-width="2" marker-end="url(#arrowForest)" />
+            <line x1="596" y1="158" x2="646" y2="126" stroke="#1B4332" stroke-width="2" marker-end="url(#arrowForest)" />
+
+            <g class="svg-node" data-comp="paired">
+              <rect x="652" y="38" width="292" height="138" rx="12" fill="#EBF2F7" stroke="#1B4332" stroke-width="2" />
+              <text x="798" y="74" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1B4332">Paired Host–Microbe Readout</text>
+              <text x="798" y="100" text-anchor="middle" font-size="11.8" fill="#334155">Locked microbial FSR signatures vs.</text>
+              <text x="798" y="120" text-anchor="middle" font-size="11.8" fill="#334155">continuous host sebum DNL</text>
+              <text x="798" y="142" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E3A5F">Longitudinal within-person splits</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="comp-callout" class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-700 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 4 Measurement Compartments Grid -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-[#1B4332] mb-3">Sebaceous Measurement Compartments</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <div class="font-bold text-[#1B4332]">Host Sebum Lipidomics (GC-MS)</div>
+            <p class="text-slate-600 mt-1.5">Measures <sup>2</sup>H-palmitate &amp; <sup>2</sup>H-sapienate local DNL. Captures host lipid flux only; cannot resolve microbial response.</p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <div class="font-bold text-[#1B4332]">Follicular Metagenomics / 16S</div>
+            <p class="text-slate-600 mt-1.5">Identifies taxa and <em>C. acnes</em> phylotypes, but static abundance is nearly identical in acne and healthy skin.</p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <div class="font-bold text-[#1B4332]">Static Metaproteomics</div>
+            <p class="text-slate-600 mt-1.5">Detects standing proteins in follicles (Bek-Thomsen 2014), but host keratin dominates and legacy pools hide active synthesis.</p>
+          </div>
+          <div class="border-2 border-emerald-700 rounded-lg p-4 bg-emerald-50/50">
+            <div class="font-bold text-[#1B4332]">Skin Protein FSR (<sup>2</sup>H<sub>2</sub>O PRM/MIDA)</div>
+            <p class="text-slate-700 mt-1.5">Quantifies microbial protein synthesis kinetics alongside DNA <sup>2</sup>H-dR (culture) &amp; host DNL (in vivo); gated in Aim 1.3.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: AIM 1.3 FEASIBILITY GATE SIMULATOR ==================== -->
+    <section id="tab-simulator" class="tab-panel space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#1B4332]">Aim 1.3 Human Skin Matrix Feasibility Simulator</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Models achievable fraction new <span class="font-mono-code font-semibold text-[#1B4332]">f(t) = 1 &minus; e<sup>&minus;k&middot;t</sup></span> over 3&ndash;7 days against the minimum detectable floor <span class="font-mono-code font-semibold text-[#1B4332]">f<sub>min</sub> &approx; (&Delta;M1/M0)<sub>min</sub> / (N &middot; p)</span>.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="skin-preset px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-500 transition" data-preset="active_invivo">
+              Active In Vivo (t<sub>1/2</sub>=4d, 1.8%)
+            </button>
+            <button type="button" class="skin-preset px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-500 transition" data-preset="slow_invivo">
+              Very Slow In Vivo (t<sub>1/2</sub>=35d, 1.2%)
+            </button>
+            <button type="button" class="skin-preset px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-500 transition" data-preset="exvivo">
+              Aim 3.2 Ex Vivo (t<sub>1/2</sub>=2d, 5.0%)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Sliders -->
+          <div class="lg:col-span-4 space-y-4 bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sk-t12"><em>C. acnes</em> Protein Half-Life (t<sub>1/2</sub>)</label>
+                <span id="sk-val-t12" class="font-mono-code text-emerald-800">5.0 d (k = 0.139 d⁻¹)</span>
+              </div>
+              <input id="sk-t12" type="range" min="1.0" max="45.0" step="0.5" value="5.0" class="w-full mt-1" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sk-p">Body-Water / Media <sup>2</sup>H<sub>2</sub>O (p)</label>
+                <span id="sk-val-p" class="font-mono-code text-emerald-800">1.5%</span>
+              </div>
+              <input id="sk-p" type="range" min="0.8" max="5.0" step="0.1" value="1.5" class="w-full mt-1" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sk-n">Peptide Empirical N-value</label>
+                <span id="sk-val-n" class="font-mono-code text-emerald-800">22 sites</span>
+              </div>
+              <input id="sk-n" type="range" min="10" max="35" step="1" value="22" class="w-full mt-1" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sk-floor">MIDA Precision Floor (&Delta;M1/M0<sub>min</sub>)</label>
+                <span id="sk-val-floor" class="font-mono-code text-emerald-800">0.030</span>
+              </div>
+              <input id="sk-floor" type="range" min="0.015" max="0.060" step="0.005" value="0.030" class="w-full mt-1" />
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-lg p-3 text-xs text-slate-600 leading-relaxed">
+              <strong class="text-[#1B4332]">Why this gate matters:</strong> Oral human <sup>2</sup>H<sub>2</sub>O achieves ~1&ndash;2% body-water enrichment. If slow <em>in situ</em> turnover yields <span class="font-mono-code">f(7d) &lt; f<sub>min</sub></span>, Aim 1.3 triggers the pre-engineered <em>ex vivo</em> donor-sebum fallback at 5% <sup>2</sup>H<sub>2</sub>O (Aim 3.2).
+            </div>
+          </div>
+
+          <!-- KPIs + Chart -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Day 3 f(3d)</div>
+                <div id="sk-kpi-f3" class="text-lg font-bold font-mono-code text-[#1B4332] mt-0.5">34.0%</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Day 7 f(7d)</div>
+                <div id="sk-kpi-f7" class="text-lg font-bold font-mono-code text-emerald-700 mt-0.5">62.1%</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Detectable Floor f<sub>min</sub></div>
+                <div id="sk-kpi-fmin" class="text-lg font-bold font-mono-code text-amber-700 mt-0.5">9.1%</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Signal / Floor (7d)</div>
+                <div id="sk-kpi-ratio" class="text-lg font-bold font-mono-code text-[#1B4332] mt-0.5">6.8&times;</div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold text-slate-700">Achievable Fraction New f(t) vs. Minimum Detectable Floor f<sub>min</sub></span>
+                <span id="sk-gate-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-300">
+                  PASS Aim 1.3 &rarr; Proceed to Aim 3.1 In Vivo
+                </span>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="skinSimChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AIM 2 LIPID SIGNATURES ==================== -->
+    <section id="tab-fingerprint" class="tab-panel space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#1B4332]">Aim 2: Sebaceous Lipid-State Protein FSR vs. Static Abundance</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Illustrative 3-species consortium contrast (Low-DNL vs. High-DNL sapienate/palmitate artificial sebum; simulated—not measured data).
+            </p>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-1">
+            <button type="button" id="sk-btn-fsr" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#1B4332] text-white transition">
+              Protein FSR (h⁻¹)
+            </button>
+            <button type="button" id="sk-btn-static" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-700 hover:text-slate-900 transition">
+              Static Abundance (P<sub>i</sub>)
+            </button>
+          </div>
+        </div>
+
+        <div class="relative h-72 w-full">
+          <canvas id="skinFpChart"></canvas>
+        </div>
+
+        <div id="sk-fp-caption" class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3.5 text-xs text-slate-700 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2.5 text-xs text-slate-700">
+            <h3 class="text-sm font-bold text-[#1B4332]">Database Hygiene &amp; Human Keratin Exclusion</h3>
+            <div class="bg-white border-l-4 border-emerald-700 rounded-r-md p-2.5">
+              <strong>Zero Human Homology:</strong> Concatenated <em>C. acnes</em>, <em>S. epidermidis</em>, and <em>C. granulosum</em> proteomes plus canonical human proteome &amp; cRAP decoys. Any peptide matching human sequences is excluded.
+            </div>
+            <div class="bg-white border-l-4 border-[#1B4332] rounded-r-md p-2.5">
+              <strong>Unique vs. Shared Bacterial Peptides:</strong> Strain-unique peptides support organism-level FSR; shared peptides are reported strictly at the community level to prevent invalid mixed-growth pseudo-rates.
+            </div>
+            <div class="bg-white border-l-4 border-amber-500 rounded-r-md p-2.5">
+              <strong>Sapienate Antimicrobial Control:</strong> Deliver fatty acids predominantly as emulsified sub-inhibitory triglycerides and track &mu; (DNA <sup>2</sup>H-dR + OD<sub>600</sub>/CFU) to separate metabolic remodeling from growth arrest.
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+            <h3 class="text-sm font-bold text-[#1B4332]">Discovery Exclusion &amp; Comparator Benchmarks</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="sk-comp-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-[#1B4332] text-white" data-comp="fsr">FSR Only (Discovery)</button>
+              <button type="button" class="sk-comp-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white border border-slate-300 text-slate-700" data-comp="comp">Composition Only</button>
+              <button type="button" class="sk-comp-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white border border-slate-300 text-slate-700" data-comp="static">Static P_i Only</button>
+              <button type="button" class="sk-comp-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white border border-slate-300 text-slate-700" data-comp="incr">Incremental Combined</button>
+            </div>
+            <div id="sk-comp-detail" class="bg-white border border-slate-200 rounded-lg p-3 text-xs text-slate-700 leading-relaxed">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: AIM 3 BRANCHES & OQE DEFENSE ==================== -->
+    <section id="tab-validation" class="tab-panel space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-lg font-bold text-[#1B4332]">Aim 1.3 Matrix Gate &amp; Aim 3 Dual-Branch Validation</h2>
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 960 190" class="w-full min-w-[640px] h-auto" role="img" aria-label="Aim 1.3 matrix gate and Aim 3 validation branches">
+            <g>
+              <rect x="14" y="42" width="192" height="106" rx="10" fill="#E8F5EE" stroke="#1B4332" stroke-width="1.8" />
+              <text x="110" y="75" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1B4332">Aim 2 Panel Lock</text>
+              <text x="110" y="99" text-anchor="middle" font-size="11.5" fill="#334155">Freeze PRM peptides,</text>
+              <text x="110" y="117" text-anchor="middle" font-size="11.5" fill="#334155">QC cutoffs &amp; weights</text>
+            </g>
+            <line x1="210" y1="95" x2="246" y2="95" stroke="#1B4332" stroke-width="2" marker-end="url(#arrowForest)" />
+
+            <g>
+              <rect x="252" y="42" width="224" height="106" rx="10" fill="#FFF8E7" stroke="#B7791F" stroke-width="2" />
+              <text x="364" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#744210">Aim 1.3 Matrix Gate</text>
+              <text x="364" y="96" text-anchor="middle" font-size="11.2" fill="#334155">&ge;15 microbial peptides,</text>
+              <text x="364" y="114" text-anchor="middle" font-size="11.2" fill="#334155">f &ge; f_min (3–7d, 1–2% ²H₂O),</text>
+              <text x="364" y="132" text-anchor="middle" font-size="11.2" fill="#334155">clean MIDA, CV &le; 15%</text>
+            </g>
+
+            <line x1="482" y1="78" x2="538" y2="52" stroke="#1B4332" stroke-width="2" marker-end="url(#arrowForest)" />
+            <line x1="482" y1="112" x2="538" y2="140" stroke="#2B5B84" stroke-width="2" marker-end="url(#arrowForest)" />
+
+            <g>
+              <rect x="544" y="12" width="402" height="76" rx="10" fill="#E8F5EE" stroke="#1B4332" stroke-width="1.8" />
+              <text x="745" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#1B4332">PASS &rarr; Aim 3.1: In Vivo Human Validation</text>
+              <text x="745" y="61" text-anchor="middle" font-size="11.2" fill="#334155">Frozen PRM on ²H₂O human follicular samples + GC-MS host DNL</text>
+            </g>
+
+            <g>
+              <rect x="544" y="102" width="402" height="76" rx="10" fill="#EBF2F7" stroke="#2B5B84" stroke-width="1.8" />
+              <text x="745" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">FAIL &rarr; Aim 3.2: Pre-Engineered Ex Vivo Fallback</text>
+              <text x="745" y="151" text-anchor="middle" font-size="11.2" fill="#334155">3-species consortium on low- vs. high-DNL donor sebum (5% ²H₂O)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Falsification Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-[#1B4332]">Falsification Criteria &amp; Go/No-Go Gates</h2>
+          <div class="flex gap-1.5">
+            <button type="button" class="sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-[#1B4332] text-white" data-filter="all">All</button>
+            <button type="button" class="sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700" data-filter="aim1">Aim 1.1–1.2</button>
+            <button type="button" class="sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700" data-filter="gate">Aim 1.3 Gate</button>
+            <button type="button" class="sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700" data-filter="aim2">Aim 2</button>
+            <button type="button" class="sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700" data-filter="aim3">Aim 3</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#1B4332] text-white">
+                <th class="p-3 rounded-tl-lg">Aim / Risk</th>
+                <th class="p-3">Quantitative Benchmark (Success Gate)</th>
+                <th class="p-3 rounded-tr-lg">Falsification Trigger &amp; Mitigation / Fallback</th>
+              </tr>
+            </thead>
+            <tbody id="sk-gate-tbody" class="divide-y divide-slate-200">
+              <tr data-aim="aim1" class="bg-white">
+                <td class="p-3 font-semibold text-[#1B4332] align-top">Aim 1.1&ndash;1.2: <em>C. acnes</em> Calibration</td>
+                <td class="p-3 text-slate-700 align-top">Calibrated MIDA fits (&lt;10% residual), verified plateau at 2% and 5% <sup>2</sup>H<sub>2</sub>O, reconciled DNA/biomass/pool metrics. Pilot precision sets Aim 2 bound and f<sub>min</sub>.</td>
+                <td class="p-3 text-slate-600 align-top">Restrict to calibrated media/peptides or monitored batch non-steady-state kinetics. Null protein-specific differences do not invalidate Aim 1 measurement success.</td>
+              </tr>
+              <tr data-aim="gate" class="bg-slate-50/70">
+                <td class="p-3 font-semibold text-[#1B4332] align-top">Aim 1.3: Human Skin Matrix Gate</td>
+                <td class="p-3 text-slate-700 align-top">&ge;15 microbial-unique peptides (zero human homology), measurable f &ge; f<sub>min</sub> over 3&ndash;7 d at 1&ndash;2% <sup>2</sup>H<sub>2</sub>O, clean MIDA envelopes, technical CV &le; 15%.</td>
+                <td class="p-3 text-slate-600 align-top">If Sebutape fails and follicular casts pass, lock follicular casts. If both fail, activate pre-engineered <em>ex vivo</em> human-sebum validation (Aim 3.2).</td>
+              </tr>
+              <tr data-aim="aim2" class="bg-white">
+                <td class="p-3 font-semibold text-[#1B4332] align-top">Aim 2: Reproducibility &amp; Comparators</td>
+                <td class="p-3 text-slate-700 align-top">Independent-run repeatability (provisional ICC &ge; 0.60, finalized from Aim 1 pilot) and held-out state separation alongside composition, static abundance, and incremental models.</td>
+                <td class="p-3 text-slate-600 align-top">Deliver lipids as sub-inhibitory triglycerides if free sapienate arrests growth; transition discovery hits to scheduled PRM (Skyline) for &lt;10% CV.</td>
+              </tr>
+              <tr data-aim="aim3" class="bg-slate-50/70">
+                <td class="p-3 font-semibold text-[#1B4332] align-top">Aim 3: Biological Validity (FSR &ne; Flux)</td>
+                <td class="p-3 text-slate-700 align-top">Frozen Aim 2 panel covaries with independently measured host sebum DNL (or <em>ex vivo</em> low- vs. high-DNL donor sebum) without retuning.</td>
+                <td class="p-3 text-slate-600 align-top">Report null association or FSR-vs-flux discordance transparently; scope <em>in vivo</em> claims to apparent FSR if host DNA dominates follicular <sup>2</sup>H-dR.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Committee Q&A -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+        <h2 class="text-lg font-bold text-[#1B4332]">MBN Committee Defense Drill Cards (Track B: Skin)</h2>
+        <p class="text-xs text-slate-500">Click any question to review the grounded defense response.</p>
+        <div id="sk-qa-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Verified References -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+        <h2 class="text-lg font-bold text-[#1B4332]">Verified Proposal References (13)</h2>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
+          <li>Hellerstein MK, Neese RA (1992). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1152/ajpendo.1992.263.5.E988">Mass isotopomer distribution analysis: a technique for measuring biosynthesis and turnover of polymers</a>. <em>Am J Physiol</em> 263(5 Pt 1):E988&ndash;E1001.</li>
+          <li>Neese RA et al. (2002). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1073/pnas.232551499">Measurement in vivo of proliferation rates of slow turnover cells by <sup>2</sup>H<sub>2</sub>O labeling of the deoxyribose moiety of DNA</a>. <em>Proc Natl Acad Sci USA</em> 99(24):15345&ndash;15350.</li>
+          <li>Busch R et al. (2007). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1038/nprot.2007.420">Measurement of cell proliferation by heavy water labeling</a>. <em>Nat Protoc</em> 2(12):3045&ndash;3057.</li>
+          <li>Price JC et al. (2012). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.ab.2011.09.007">Measurement of human plasma proteome dynamics with <sup>2</sup>H<sub>2</sub>O and liquid chromatography tandem mass spectrometry</a>. <em>Anal Biochem</em> 420(1):73&ndash;83.</li>
+          <li>Fitz-Gibbon S et al. (2013). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1038/jid.2013.21">Propionibacterium acnes strain populations in the human skin microbiome associated with acne</a>. <em>J Invest Dermatol</em> 133(9):2152&ndash;2160.</li>
+          <li>Bek-Thomsen M et al. (2014). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1371/journal.pone.0107908">Proteome analysis of human sebaceous follicle infundibula extracted from healthy and acne-affected skin</a>. <em>PLoS ONE</em> 9(9):e107908.</li>
+          <li>Allhorn M et al. (2016). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1038/srep36412">A novel enzyme with antioxidant capacity produced by the ubiquitous skin colonizer Propionibacterium acnes</a>. <em>Sci Rep</em> 6:36412.</li>
+          <li>Nakayasu ES et al. (2016). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1128/mSystems.00043-16">MPLEx: a robust and universal protocol for single-sample integrative proteomic, metabolomic, and lipidomic analyses</a>. <em>mSystems</em> 1(3):e00043-16.</li>
+          <li>Esler WP, Tesz GJ, Hellerstein MK et al. (2019). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1126/scitranslmed.aau8465">Human sebum requires de novo lipogenesis, which is increased in acne vulgaris and suppressed by acetyl-CoA carboxylase inhibition</a>. <em>Sci Transl Med</em> 11(492):eaau8465.</li>
+          <li>Hughes CS et al. (2019). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1038/s41596-018-0082-x">Single-pot, solid-phase-enhanced sample preparation for proteomics experiments</a>. <em>Nat Protoc</em> 14(1):68&ndash;85.</li>
+          <li>Starke R et al. (2020). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.jprot.2020.103791">Tracing incorporation of heavy water into proteins for species-specific metabolic activity in complex communities</a>. <em>J Proteomics</em> 222:103791.</li>
+          <li>Kleiner M et al. (2023). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1186/s40168-022-01454-1">Ultra-sensitive isotope probing to quantify activity and substrate assimilation in microbiomes</a>. <em>Microbiome</em> 11(1):24.</li>
+          <li>Gupta M et al. (2024). <a class="text-emerald-700 hover:underline font-medium" target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1038/s41467-024-49920-8">Global protein turnover quantification in Escherichia coli reveals cytoplasmic recycling under nitrogen limitation</a>. <em>Nat Commun</em> 15(1):5890.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-3 text-center text-xs text-slate-500">
+    Track B: Skin Sebaceous Protein FSR OQE Companion &bull; E. M. Nyangau &bull; UC Berkeley Metabolic Biology (MBN)
+  </footer>
+
+  <script>
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+    let skinSimChart = null;
+    let skinFpChart = null;
+
+    function switchTab(id) {
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+      if (id === 'simulator') updateSkinSim();
+      if (id === 'fingerprint') updateSkinFp();
+    }
+    navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Dual-compartment callouts
+    const compInfo = {
+      dose: '<strong>Single ²H₂O Tracer Dose:</strong> Safe, minimal-risk oral ²H₂O in human subjects reaches ~1–2% body-water enrichment (verified by CRDS), while Aim 1 & Aim 2 defined cultures test 2% (human-relevant) and 5% ²H₂O. Using one tracer avoids H₂¹⁸O trade-offs by pairing microbial protein FSR directly with host sebum DNL.',
+      host: '<strong>Host Sebocyte DNL (GC-MS):</strong> Quantifies ²H-palmitate (16:0) and ²H-sapienate (16:1n-10, synthesized via sebocyte FADS2 Δ6-desaturation). Prior Hellerstein lab studies (Esler et al., 2019) proved ~80–85% of human sebum palmitate/sapienate derives from local DNL, elevated in acne and suppressed by ACC inhibition.',
+      microbe: '<strong>Follicular Microbiome FSR (LC-MS/MS):</strong> Targets the 3-species core follicular niche (C. acnes, S. epidermidis, C. granulosum). Biphasic MPLEx extraction partitions lipids for GC-MS and microbial proteins for scheduled targeted PRM/MIDA on Orbitrap HRMS (R ≥ 120,000), strictly excluding human-homologous peptides.',
+      paired: '<strong>Paired Host–Microbe Readout:</strong> Applies the frozen Aim 2 PRM panel without retuning to test whether microbial kinetic signatures covary with continuous host sebum DNL (prioritizing longitudinal within-person shifts and participant-level splits).'
+    };
+    const compCallout = document.getElementById('comp-callout');
+    function selectCompNode(key) {
+      document.querySelectorAll('.svg-node[data-comp]').forEach(n => n.classList.toggle('selected', n.dataset.comp === key));
+      compCallout.innerHTML = compInfo[key];
+    }
+    document.querySelectorAll('.svg-node[data-comp]').forEach(n => n.addEventListener('click', () => selectCompNode(n.dataset.comp)));
+    selectCompNode('dose');
+
+    // Aim 1.3 Feasibility Gate Simulator
+    const skT12 = document.getElementById('sk-t12');
+    const skP = document.getElementById('sk-p');
+    const skN = document.getElementById('sk-n');
+    const skFloor = document.getElementById('sk-floor');
+
+    function updateSkinSim() {
+      const t12 = parseFloat(skT12.value);
+      const k = Math.LN2 / t12; // d^-1
+      const pPct = parseFloat(skP.value);
+      const p = pPct / 100;
+      const nVal = parseInt(skN.value, 10);
+      const dmFloor = parseFloat(skFloor.value);
+
+      const fMin = Math.min(1.0, dmFloor / (nVal * p));
+      const f3 = 1 - Math.exp(-k * 3);
+      const f7 = 1 - Math.exp(-k * 7);
+      const ratio = f7 / Math.max(0.001, fMin);
+
+      document.getElementById('sk-val-t12').textContent = t12.toFixed(1) + ' d (k = ' + k.toFixed(3) + ' d⁻¹)';
+      document.getElementById('sk-val-p').textContent = pPct.toFixed(1) + '%';
+      document.getElementById('sk-val-n').textContent = nVal + ' sites';
+      document.getElementById('sk-val-floor').textContent = dmFloor.toFixed(3);
+
+      document.getElementById('sk-kpi-f3').textContent = (f3 * 100).toFixed(1) + '%';
+      document.getElementById('sk-kpi-f7').textContent = (f7 * 100).toFixed(1) + '%';
+      document.getElementById('sk-kpi-fmin').textContent = (fMin * 100).toFixed(1) + '%';
+      document.getElementById('sk-kpi-ratio').textContent = ratio.toFixed(1) + '×';
+
+      const badge = document.getElementById('sk-gate-badge');
+      if (f7 >= fMin * 1.5) {
+        badge.textContent = 'PASS Aim 1.3 → Proceed to Aim 3.1 In Vivo';
+        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-300';
+      } else if (f7 >= fMin) {
+        badge.textContent = 'BORDERLINE Aim 1.3 → Require 7d Follicular Casts + High-N PRM';
+        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300';
+      } else {
+        badge.textContent = 'FAIL Aim 1.3 (f7 < f_min) → Activate Aim 3.2 Ex Vivo (5% ²H₂O)';
+        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-900 border border-rose-300';
+      }
+
+      const days = [];
+      const fCurve = [];
+      const floorLine = [];
+      for (let d = 0; d <= 10; d += 0.5) {
+        days.push(d.toFixed(1));
+        fCurve.push(Number((1 - Math.exp(-k * d)).toFixed(4)));
+        floorLine.push(Number(fMin.toFixed(4)));
+      }
+
+      const ctx = document.getElementById('skinSimChart').getContext('2d');
+      if (!skinSimChart) {
+        skinSimChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: days,
+            datasets: [
+              {
+                label: 'Achievable Microbial Fraction New f(t)',
+                data: fCurve,
+                borderColor: '#1B4332',
+                backgroundColor: 'rgba(45, 147, 108, 0.14)',
+                borderWidth: 2.6,
+                pointRadius: 0,
+                tension: 0.25,
+                fill: true
+              },
+              {
+                label: 'Minimum Detectable Floor f_min',
+                data: floorLine,
+                borderColor: '#B7791F',
+                borderDash: [6, 4],
+                borderWidth: 2.2,
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { title: { display: true, text: 'Oral ²H₂O Labeling Duration (Days)', font: { weight: 'bold' } } },
+              y: { min: 0, max: 1.02, title: { display: true, text: 'Fraction Newly Synthesized, f(t)', font: { weight: 'bold' } } }
+            },
+            plugins: { legend: { position: 'top' } }
+          }
+        });
+      } else {
+        skinSimChart.data.labels = days;
+        skinSimChart.data.datasets[0].data = fCurve;
+        skinSimChart.data.datasets[1].data = floorLine;
+        skinSimChart.update('none');
+      }
+    }
+
+    [skT12, skP, skN, skFloor].forEach(el => el.addEventListener('input', updateSkinSim));
+    const skPresets = {
+      active_invivo: { t12: 4.0, p: 1.8, n: 22, fl: 0.030 },
+      slow_invivo: { t12: 35.0, p: 1.2, n: 18, fl: 0.035 },
+      exvivo: { t12: 2.0, p: 5.0, n: 22, fl: 0.030 }
+    };
+    document.querySelectorAll('.skin-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = skPresets[btn.dataset.preset];
+        skT12.value = pr.t12;
+        skP.value = pr.p;
+        skN.value = pr.n;
+        skFloor.value = pr.fl;
+        updateSkinSim();
+      });
+    });
+
+    // Aim 2 Skin Fingerprint
+    let skFpMode = 'fsr';
+    const skFpLabels = ['GehA/B (Lipolysis)', 'Wood-Werkman (Propionate)', 'RoxP (Antioxidant)', 'CAMP / Stress', 'Central Carbon', 'Ribosomal / Growth'];
+    const skFpData = {
+      fsr: {
+        yTitle: 'Illustrative Protein FSR (h⁻¹)',
+        yMax: 0.36,
+        low: [0.09, 0.11, 0.24, 0.08, 0.21, 0.16],
+        high: [0.29, 0.26, 0.11, 0.25, 0.17, 0.15],
+        cap: '<strong>Kinetic View (Protein FSR):</strong> Elevated sapienate/palmitate artificial sebum induces coordinated synthesis remodeling across triacylglycerol lipases (GehA/B), propionate fermentation (Wood-Werkman), antioxidant defense (RoxP), and stress modules—even when ribosomal/growth synthesis stays matched.'
+      },
+      static: {
+        yTitle: 'Relative Standing Abundance (P_i)',
+        yMax: 1.35,
+        low: [1.00, 0.99, 1.02, 0.98, 1.01, 1.00],
+        high: [1.03, 1.01, 0.99, 1.02, 0.98, 1.01],
+        cap: '<strong>Static View (Standing Abundance P_i):</strong> Mirrors the core clinical problem—C. acnes relative abundance and static enzyme pools look nearly unchanged across states, masking active lipid-responsive proteome remodeling.'
+      }
+    };
+
+    function updateSkinFp() {
+      const d = skFpData[skFpMode];
+      document.getElementById('sk-fp-caption').innerHTML = d.cap;
+      const ctx = document.getElementById('skinFpChart').getContext('2d');
+      if (!skinFpChart) {
+        skinFpChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: skFpLabels,
+            datasets: [
+              { label: 'Low-DNL Mimic (Low Sapienate/Palmitate)', data: d.low, backgroundColor: '#1B4332', borderRadius: 4 },
+              { label: 'High-DNL Mimic (Elevated Sapienate/Palmitate)', data: d.high, backgroundColor: '#2D936C', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: d.yMax, title: { display: true, text: d.yTitle, font: { weight: 'bold' } } }
+            },
+            plugins: { legend: { position: 'top' } }
+          }
+        });
+      } else {
+        skinFpChart.data.datasets[0].data = d.low;
+        skinFpChart.data.datasets[1].data = d.high;
+        skinFpChart.options.scales.y.max = d.yMax;
+        skinFpChart.options.scales.y.title.text = d.yTitle;
+        skinFpChart.update();
+      }
+    }
+
+    const skBtnFsr = document.getElementById('sk-btn-fsr');
+    const skBtnStatic = document.getElementById('sk-btn-static');
+    skBtnFsr.addEventListener('click', () => {
+      skFpMode = 'fsr';
+      skBtnFsr.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#1B4332] text-white transition';
+      skBtnStatic.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-700 hover:text-slate-900 transition';
+      updateSkinFp();
+    });
+    skBtnStatic.addEventListener('click', () => {
+      skFpMode = 'static';
+      skBtnStatic.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#1B4332] text-white transition';
+      skBtnFsr.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-700 hover:text-slate-900 transition';
+      updateSkinFp();
+    });
+
+    // Comparator descriptions
+    const skCompTexts = {
+      fsr: '<strong>FSR Only (Discovery):</strong> Trained exclusively on log₂-transformed protein FSR features (no zero-imputation) inside leakage-free nested CV grouped by independent culture run. Organism composition is excluded from discovery inputs.',
+      comp: '<strong>Composition Only (Held-Out Comparator):</strong> Evaluates whether the 3-species abundance ratios alone separate lipid states.',
+      static: '<strong>Static Protein Abundance P_i (Held-Out Comparator):</strong> Benchmarks whether standing enzyme abundance captures the same lipid-state remodeling.',
+      incr: '<strong>Incremental Combined Model (FSR + Composition + Static P_i):</strong> Tests whether microbial protein FSR adds complementary discrimination beyond static abundance and sebum mass.'
+    };
+    const skCompDetail = document.getElementById('sk-comp-detail');
+    function selectSkComp(key) {
+      document.querySelectorAll('.sk-comp-btn').forEach(b => {
+        const active = b.dataset.comp === key;
+        b.className = active
+          ? 'sk-comp-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-[#1B4332] text-white'
+          : 'sk-comp-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white border border-slate-300 text-slate-700';
+      });
+      skCompDetail.innerHTML = skCompTexts[key];
+    }
+    document.querySelectorAll('.sk-comp-btn').forEach(b => b.addEventListener('click', () => selectSkComp(b.dataset.comp)));
+    selectSkComp('fsr');
+
+    // Gate filter
+    document.querySelectorAll('.sk-gate-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.sk-gate-filter').forEach(b => {
+          const active = b.dataset.filter === f;
+          b.className = active
+            ? 'sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-[#1B4332] text-white'
+            : 'sk-gate-filter px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700';
+        });
+        document.querySelectorAll('#sk-gate-tbody tr').forEach(r => {
+          r.style.display = (f === 'all' || r.dataset.aim === f) ? '' : 'none';
+        });
+      });
+    });
+
+    // Q&A Cards
+    const skQa = [
+      {
+        q: 'What if archived Sebutape samples only have organic lipid extracts or host keratin swamps the MS signal?',
+        a: 'Aim 1.3 audits archived specimens first, immediately eliminating lipid-only extracts, and benchmarks intact Sebutape against cyanoacrylate follicular casts using biphasic MPLEx + scheduled targeted PRM on microbial-unique peptides (zero human homology). If Sebutape fails while follicular casts pass, follicular casts are locked for Aim 3.'
+      },
+      {
+        q: 'Human oral ²H₂O only reaches 1–2% body water—what if slow in situ C. acnes turnover never reaches measurable enrichment?',
+        a: 'That is the exact reason Aim 1.3 requires f ≥ f_min (empirically derived from Aim 1.1 precision scaled to 1–2% ²H₂O via ΔM1/M0 ≈ f · N · p) before committing Aim 3 to in vivo samples. If both matrices fall below f_min, Aim 3.2 activates cleanly as a pre-engineered ex vivo human donor-sebum validation at 5% ²H₂O.'
+      },
+      {
+        q: 'Free sapienic acid is antimicrobial—how do you know Aim 2 signatures aren’t just non-specific growth arrest?',
+        a: 'Aim 2 titrates lipids strictly below MIC, delivers fatty acids predominantly as emulsified triglycerides (mirroring native sebum prior to bacterial lipolysis), and pairs every run with DNA ²H-deoxyribose synthesis and OD₆₀₀/CFU so growth rate (μ) is explicitly monitored and separated from adaptive remodeling.'
+      },
+      {
+        q: 'Can you claim growth-decomposed bacterial turnover in vivo in Aim 3.1?',
+        a: 'No—unless microbial-specific DNA enrichment is verified, bulk follicular DNA ²H-deoxyribose may be dominated by host epithelial DNA. Aim 3.1 transparently scopes in vivo claims to apparent microbial protein FSR association with independently measured host sebum DNL.'
+      }
+    ];
+    const skQaBox = document.getElementById('sk-qa-container');
+    skQa.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'border border-slate-200 rounded-lg overflow-hidden';
+      card.innerHTML =
+        '<button type="button" class="qa-toggle w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold text-[#1B4332] transition">' +
+          '<span>' + (idx + 1) + '. ' + item.q + '</span>' +
+          '<span class="qa-icon text-emerald-700 font-bold text-base shrink-0">+</span>' +
+        '</button>' +
+        '<div class="qa-body hidden px-4 py-3 bg-white text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-200">' +
+          item.a +
+        '</div>';
+      const btn = card.querySelector('.qa-toggle');
+      const body = card.querySelector('.qa-body');
+      const icon = card.querySelector('.qa-icon');
+      btn.addEventListener('click', () => {
+        const open = !body.classList.contains('hidden');
+        body.classList.toggle('hidden', open);
+        icon.textContent = open ? '+' : '−';
+      });
+      skQaBox.appendChild(card);
+    });
+  </script>
+</body>
+</html>
